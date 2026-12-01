@@ -15,8 +15,8 @@ int main() {
 	Screen currentScreen = Screen::MainMenu;
 	bool running = true;
 
-	std::cout << "Чудесный мир битв\n\n";
-	std::cout << "Добро пожаловать!\n";
+	std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ\n\n";
+	std::cout << "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!\n";
 
 	std::shared_ptr<game::Monster> m1 = std::make_shared<game::Monster>(game::Species::dragon, 1); 
 	std::shared_ptr<game::Monster> m2 = std::make_shared<game::Monster>(game::Species::mermaid, 5);
@@ -32,12 +32,12 @@ int main() {
 	while (running) {
 		switch (currentScreen) {
 			case Screen::MainMenu:
-				std::cout << "\nГлавное Меню" << std::endl;
-				std::cout << "1. Настроить отряд" << std::endl;
-				std::cout << "2. Прогулка" << std::endl;
-				std::cout << "3. Тренировочный зал" << std::endl;
-				std::cout << "4. Демонстрация" << std::endl;
-				std::cout << "5. Выход" << std::endl;
+				std::cout << "\nпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ" << std::endl;
+				std::cout << "1. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ" << std::endl;
+				std::cout << "2. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" << std::endl;
+				std::cout << "3. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ" << std::endl;
+				std::cout << "4. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" << std::endl;
+				std::cout << "5. пїЅпїЅпїЅпїЅпїЅ" << std::endl;
 				switch (_getch()) {
 					case '1': currentScreen = Screen::TeamView; break;
 					case '2': currentScreen = Screen::Walk; break;
@@ -49,7 +49,7 @@ int main() {
 
 			case Screen::TeamView:
 
-				std::cout << "\nВаш отряд:\n";
+				std::cout << "\nпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ:\n";
 				{
 					int n = 0;
 					for (std::shared_ptr<game::Monster> mon : current_team.GetList()) {
@@ -70,10 +70,10 @@ int main() {
 					}
 				}
 
-				std::cout << "Что хотите сделать?" << std::endl;
-				std::cout << "1. Добавить монстра в отряд" << std::endl;
-				std::cout << "2. Убрать монстра из отряда" << std::endl;
-				std::cout << "3. Назад" << std::endl;
+				std::cout << "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ?" << std::endl;
+				std::cout << "1. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ" << std::endl;
+				std::cout << "2. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ" << std::endl;
+				std::cout << "3. пїЅпїЅпїЅпїЅпїЅ" << std::endl;
 
 				switch (_getch()) {
 					case '1': currentScreen = Screen::Collection; break;
@@ -81,11 +81,11 @@ int main() {
 					case '2':
 						int num = 0;
 						do {
-							std::cout << "Выберите монстра: ";
+							std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ: ";
 							std::cin >> num;
 							while (std::cin.get() != '\n')
 								continue;
-							if (num < 1 || num > current_team.GetList().size()) std::cout << "Такого монстра нет!" << std::endl;
+							if (num < 1 || num > current_team.GetList().size()) std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ!" << std::endl;
 						} while (num < 1 || num > current_team.GetList().size());
 
 						current_team.RemoveMonster(num - 1);
@@ -118,9 +118,9 @@ int main() {
 
 						if (mon) {
 
-							std::cout << "Битва:" << std::endl;
+							std::cout << "пїЅпїЅпїЅпїЅпїЅ:" << std::endl;
 							std::cout << std::format("{} (lvl {}) {}/{} HP \t\tvs\t\t {}/{} HP {} (lvl {})", game::Monster::SpeciesToString(mon->GetSpecie()), mon->GetLvl(), mon->GetLeftHp(), mon->GetMaxHp(), enemy->GetLeftHp(), enemy->GetMaxHp(), game::Monster::SpeciesToString(enemy->GetSpecie()), enemy->GetLvl()) << std::endl;
-							std::cout << "\nВыберите действие:" << std::endl;
+							std::cout << "\nпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ:" << std::endl;
 
 							const auto& moves = mon->GetMoves();
 
@@ -135,9 +135,9 @@ int main() {
 									continue;
 
 								if (mv < 1 || mv > moves.size()) {
-									std::cout << "Такого действия нет!" << std::endl;
+									std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ!" << std::endl;
 								}
-								else if (moves[mv - 1]->GetLeftUse() <= 0) std::cout << "Монстр слишком устал!" << std::endl;
+								else if (moves[mv - 1]->GetLeftUse() <= 0) std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ!" << std::endl;
 							} while (mv < 1 || mv > moves.size() || moves[mv - 1]->GetLeftUse() <= 0);
 
 							moves[mv - 1]->Use(mon, enemy);
@@ -145,13 +145,13 @@ int main() {
 							if (enemy->GetLeftHp() > 0) {
 								enemy->GetMoves()[0]->Use(enemy, mon);
 								if (mon->GetLeftHp() <= 0) {
-									std::cout << std::format("{} теряет сознание!", game::Monster::SpeciesToString(mon->GetSpecie())) << std::endl;
+									std::cout << std::format("{} пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!", game::Monster::SpeciesToString(mon->GetSpecie())) << std::endl;
 								}
 								_getch();
 							}
 						}
 						else {
-							std::cout << "Вы проиграли!" << std::endl;
+							std::cout << "пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!" << std::endl;
 							lost = true;
 							mon_index = 0;
 							_getch();
@@ -159,9 +159,9 @@ int main() {
 					} while (enemy->GetLeftHp()>0 && !lost);
 
 					if (!lost) {
-						std::cout << "Вы победили!" << std::endl << std::endl;
+						std::cout << "пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!" << std::endl << std::endl;
 						enemy.reset();
-						std::cout << "Продолжить прогулку? (N - нет, любая клавиша - да) " << std::endl;
+						std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ? (N - пїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅ) " << std::endl;
 						ch = _getch();
 					}
 					
@@ -183,7 +183,7 @@ int main() {
 
 			case Screen::Collection:
 			{
-				std::cout << "\nВаша коллекция:\n";
+				std::cout << "\nпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ:\n";
 
 				int n = 0;
 				for (std::shared_ptr<game::Monster> mon : collection) {
@@ -204,9 +204,9 @@ int main() {
 				}
 				int num = 0;
 				do {
-					std::cout << "Выберите монстра: ";
+					std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ: ";
 					std::cin >> num;
-					if (num < 1 || num > collection.size()) std::cout << "Такого монстра нет!" << std::endl;
+					if (num < 1 || num > collection.size()) std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ!" << std::endl;
 				} while (num < 1 || num > collection.size());
 
 				current_team.AddMonster(collection[num - 1]);
@@ -217,9 +217,9 @@ int main() {
 				}
 			case Screen::Demonstration:
 				std::cout << std::endl;
-				std::cout << "Демонстрация работы поверхностного и глубокого копирования." << std::endl;
-				std::cout << "Поверхностная копия:" << std::endl;
-				std::cout << "Создаётся объект класса Team:" << std::endl;
+				std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ." << std::endl;
+				std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ:" << std::endl;
+				std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ Team:" << std::endl;
 				game::Team team({ m1, m5, m4 });
 				int n = 0;
 				for (std::shared_ptr<game::Monster> mon : team.GetList()) {
@@ -238,7 +238,7 @@ int main() {
 
 					std::cout << std::endl;
 				}
-				std::cout << "Создаётся копия объекта team_copy:" << std::endl;
+				std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ team_copy:" << std::endl;
 				game::Team team_copy = team;
 				n = 0;
 				for (std::shared_ptr<game::Monster> mon : team_copy.GetList()) {
@@ -257,7 +257,7 @@ int main() {
 
 					std::cout << std::endl;
 				}
-				std::cout << "Вид первого монстра в team_copy меняется через метод SetSpecie():" << std::endl;
+				std::cout << "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ team_copy пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ SetSpecie():" << std::endl;
 				team_copy.GetList()[0]->SetSpecie(game::Species::imp);
 				n = 0;
 				for (std::shared_ptr<game::Monster> mon : team_copy.GetList()) {
@@ -276,7 +276,7 @@ int main() {
 
 					std::cout << std::endl;
 				}
-				std::cout << std::format("Вид первого монстра в первоначальном team тоже изменится, так как объекты содержат указатели на одни и те же объекты класса Monster:") << std::endl;
+				std::cout << std::format("пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ team пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅ пїЅ пїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ Monster:") << std::endl;
 				n = 0;
 				for (std::shared_ptr<game::Monster> mon : team.GetList()) {
 					std::cout << ++n << ". " << game::Monster::SpeciesToString(mon->GetSpecie()) << ", lvl " << mon->GetLvl() << " { ";
@@ -296,16 +296,16 @@ int main() {
 				}
 
 
-				std::cout << std::endl << "Глубокая копия:" << std::endl;
-				std::cout << "Создаётся объект monster класса Monster:" << std::endl;
+				std::cout << std::endl << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ:" << std::endl;
+				std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ monster пїЅпїЅпїЅпїЅпїЅпїЅ Monster:" << std::endl;
 				game::Monster monster(game::Species::gnome, 12 );
-				std::cout << "Создаётся копия объекта monster_copy:" << std::endl;
+				std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ monster_copy:" << std::endl;
 				game::Monster monster_copy = monster;
-				std::cout << "Вызывется метод Use() (использовать) первого действия монстра:" << std::endl;
+				std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ Use() (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ) пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ:" << std::endl;
 				monster.GetMoves()[0]->Use(std::make_shared<game::Monster>(monster), std::make_shared<game::Monster>(monster));
-				std::cout << std::format("Количество использований уменьшилось у monster: {}", monster.GetMoves()[0]->GetLeftUse()) << std::endl;
-				std::cout << std::format("И не уменьшилось у monster_copy: {}", monster_copy.GetMoves()[0]->GetLeftUse()) << std::endl;
-				std::cout << "Так происходит, потому что у каждого объекта Monster свои объекты действия. " << std::endl;
+				std::cout << std::format("пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ monster: {}", monster.GetMoves()[0]->GetLeftUse()) << std::endl;
+				std::cout << std::format("пїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ monster_copy: {}", monster_copy.GetMoves()[0]->GetLeftUse()) << std::endl;
+				std::cout << "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ Monster пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. " << std::endl;
 
 				_getch();
 				currentScreen = Screen::MainMenu;
