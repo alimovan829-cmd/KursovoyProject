@@ -64,5 +64,14 @@ namespace Lab3Part1
             List<Monster> list = new List<Monster> (_list_m);
             return new Team(list);  
         }
+
+        public Team ShallowCopy() => (Team)MemberwiseClone();
+
+        public Team DeepCopy()
+        {
+            var copy = (Team)MemberwiseClone();
+            copy._list_m = new List<Monster>(_list_m);
+            return copy;
+        }
     }
 }
