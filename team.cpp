@@ -13,6 +13,7 @@ namespace game
         if (m_list.size() > 6) {
             m_list.resize(6);
         }
+        std::cout << "Вызов коструктора c параметрами класса Team" << std::endl;
     }
 
     Team::~Team()

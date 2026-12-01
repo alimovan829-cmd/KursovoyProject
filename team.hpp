@@ -17,10 +17,10 @@ namespace game
         std::vector<std::shared_ptr<Monster>> m_list;
     public:
         Team(const std::vector<std::shared_ptr<Monster>> monsters);
+        Team(const Team&) = default;
         ~Team();
 
         Team() = delete;
-        Team(const Team&) = delete;
         Team(Team&&) = delete;
         Team& operator=(const Team&) = delete;
         Team& operator=(Team&&) = delete;

@@ -9,9 +9,8 @@
 
 namespace game
 {
+    
     enum class Species { dragon, mermaid, gnome, imp, leshy, missing };
-    std::string SpeciesToString(Species species);
-    std::vector<Move> PutMoves(Species species);
 
     class Monster
     {
@@ -20,17 +19,26 @@ namespace game
         Species m_specie;
         int m_lvl;
         int m_exp;
-        std::vector<Move> m_knownMoves;
+        std::vector<std::shared_ptr<BaseMove>> m_knownMoves;
+        int m_maxhp;
+        int m_lefthp;
+
+        inline static int m_nextID = 0;
 
     public:
-        Monster(int id, Species specie, int lvl);
+        Monster();
+        Monster(Species specie, int lvl);
+        Monster(const Monster& other);
+        Monster(Monster&& other) noexcept = default;
 
-        Monster() = delete;
-        Monster(const Monster&) = delete;
-        Monster(Monster&&) = delete;
         Monster& operator=(const Monster&) = delete;
         Monster& operator=(Monster&&) = delete;
+
         ~Monster();
+
+        static std::string SpeciesToString(Species species);
+        static std::vector<std::shared_ptr<BaseMove>> PutMoves(Species species);
+        static int PutHp(Species species, int lvl);
 
         // Unique ID
         [[nodiscard]] auto GetId() const
@@ -62,6 +70,15 @@ namespace game
             return m_knownMoves;
         }
 
+        [[nodiscard]] auto GetMaxHp() const
+        {
+            return m_maxhp;
+        }
+
+        [[nodiscard]] auto GetLeftHp() const
+        {
+            return m_lefthp;
+        }
 
         void SetId( int id)
         {
@@ -83,8 +100,18 @@ namespace game
             m_exp = exp;
         }
 
-        void SetMoves() {
+        void SetMaxHp(int maxhp)
+        {
+            m_maxhp = maxhp;
+        }
 
+        void SetLeftHp(int lefthp)
+        {
+            m_lefthp = lefthp;
+        }
+
+        void SetMoves(std::vector<std::shared_ptr<BaseMove>> moves) {
+            m_knownMoves = moves;
         }
 
         void UpdateExp(int exp);
