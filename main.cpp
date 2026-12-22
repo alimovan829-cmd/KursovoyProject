@@ -16,8 +16,8 @@ int main() {
 	bool running = true;
 	bool safe_mode = false;
 
-	std::cout << "Чудесный мир битв\n\n";
-	std::cout << "Добро пожаловать!\n";
+	std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅ\n\n";
+	std::cout << "пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!\n";
 
 	std::shared_ptr<game::Monster> m1 = std::make_shared<game::Monster>(std::make_unique<game::Dragon>(), 1);
 	std::shared_ptr<game::Monster> m2 = std::make_shared<game::Monster>(std::make_unique<game::Mermaid>(), 5);
@@ -33,12 +33,12 @@ int main() {
 	while (running) {
 		switch (currentScreen) {
 			case Screen::MainMenu:
-				std::cout << "\nГлавное Меню" << std::endl;
-				std::cout << "1. Настроить отряд" << std::endl;
-				std::cout << "2. Прогулка" << std::endl;
-				std::cout << "3. Тренировочный зал" << std::endl;
-				std::cout << "4. Демонстрация" << std::endl;
-				std::cout << "5. Выход" << std::endl;
+				std::cout << "\nпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ" << std::endl;
+				std::cout << "1. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ" << std::endl;
+				std::cout << "2. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" << std::endl;
+				std::cout << "3. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ" << std::endl;
+				std::cout << "4. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ" << std::endl;
+				std::cout << "5. пїЅпїЅпїЅпїЅпїЅ" << std::endl;
 				switch (_getch()) {
 					case '1': currentScreen = Screen::TeamView; break;
 					case '2': currentScreen = Screen::Walk; safe_mode = false;  break;
@@ -50,7 +50,7 @@ int main() {
 
 			case Screen::TeamView:
 
-				std::cout << "\nВаш отряд:\n";
+				std::cout << "\nпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ:\n";
 				{
 					int n = 0;
 					for (const auto& mon : current_team.GetList()) {
@@ -71,10 +71,10 @@ int main() {
 					}
 				}
 
-				std::cout << "Что хотите сделать?" << std::endl;
-				std::cout << "1. Добавить монстра в отряд" << std::endl;
-				std::cout << "2. Убрать монстра из отряда" << std::endl;
-				std::cout << "3. Назад" << std::endl;
+				std::cout << "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ?" << std::endl;
+				std::cout << "1. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅ" << std::endl;
+				std::cout << "2. пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ" << std::endl;
+				std::cout << "3. пїЅпїЅпїЅпїЅпїЅ" << std::endl;
 
 				switch (_getch()) {
 					case '1': currentScreen = Screen::Collection; break;
@@ -82,11 +82,11 @@ int main() {
 					case '2':
 						int num = 0;
 						do {
-							std::cout << "Выберите монстра: ";
+							std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ: ";
 							std::cin >> num;
 							while (std::cin.get() != '\n')
 								continue;
-							if (num < 1 || num > current_team.GetList().size()) std::cout << "Такого монстра нет!" << std::endl;
+							if (num < 1 || num > current_team.GetList().size()) std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ!" << std::endl;
 						} while (num < 1 || num > current_team.GetList().size());
 
 						current_team.RemoveMonster(num - 1);
@@ -124,7 +124,7 @@ int main() {
 
 						if (mon) {
 
-							std::cout << "Битва:" << std::endl;
+							std::cout << "пїЅпїЅпїЅпїЅпїЅ:" << std::endl;
 							std::cout << std::format("{} (lvl {}) {}/{} HP \t\tvs\t\t {}/{} HP {} (lvl {})", mon->GetSpecie().GetName(), mon->GetLvl(), mon->GetLeftHp(), mon->GetMaxHp(), enemy->GetLeftHp(), enemy->GetMaxHp(), enemy->GetSpecie().GetName(), enemy->GetLvl()) << std::endl << std::endl;
 
 							const auto& moves = mon->GetMoves();
@@ -138,7 +138,7 @@ int main() {
 							}
 
 							if (can_act) {
-								std::cout << "Выберите действие:" << std::endl;
+								std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ:" << std::endl;
 
 								for (size_t i = 0; i < moves.size(); i++) {
 									std::cout << std::format("{}. {} ({}/{})", i + 1, game::BaseMove::MovesToString(moves[i]->GetType()), moves[i]->GetLeftUse(), moves[i]->GetMaxUse());
@@ -151,9 +151,9 @@ int main() {
 										continue;
 
 									if (mv < 1 || mv > moves.size()) {
-										std::cout << "Такого действия нет!" << std::endl;
+										std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ!" << std::endl;
 									}
-									else if (moves[mv - 1]->GetLeftUse() <= 0) std::cout << "Монстр слишком устал!" << std::endl;
+									else if (moves[mv - 1]->GetLeftUse() <= 0) std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ!" << std::endl;
 								} while (mv < 1 || mv > moves.size() || moves[mv - 1]->GetLeftUse() <= 0);
 
 								if (auto* usable = dynamic_cast<game::IUsable*>(moves[mv - 1].get())) {
@@ -172,13 +172,13 @@ int main() {
 									usable->Use(enemy, mon);
 								}
 								if (mon->GetLeftHp() <= 0) {
-									std::cout << std::format("{} теряет сознание!", mon->GetSpecie().GetName()) << std::endl;
+									std::cout << std::format("{} пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!", mon->GetSpecie().GetName()) << std::endl;
 								}
 								_getch();
 							}
 						}
 						else {
-							std::cout << "Вы проиграли!" << std::endl;
+							std::cout << "пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!" << std::endl;
 							lost = true;
 							mon_index = 0;
 							_getch();
@@ -186,7 +186,7 @@ int main() {
 					} while (enemy->GetLeftHp()>0 && !lost);
 
 					if (!lost) {
-						std::cout << "Вы победили!" << std::endl << std::endl;
+						std::cout << "пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!" << std::endl << std::endl;
 						try
 						{
 							mon->UpdateExp(enemy);
@@ -201,7 +201,7 @@ int main() {
 						}
 						
 						enemy.reset();
-						std::cout << "Продолжить прогулку? (N - нет, любая клавиша - да) " << std::endl;
+						std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ? (N - пїЅпїЅпїЅ, пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - пїЅпїЅ) " << std::endl;
 						ch = _getch();
 					}
 					
@@ -217,7 +217,7 @@ int main() {
 
 			case Screen::Collection:
 			{
-				std::cout << "\nВаша коллекция:\n";
+				std::cout << "\nпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ:\n";
 
 				int n = 0;
 				for (std::shared_ptr<game::Monster> mon : collection) {
@@ -238,9 +238,9 @@ int main() {
 				}
 				int num = 0;
 				do {
-					std::cout << "Выберите монстра: ";
+					std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ: ";
 					std::cin >> num;
-					if (num < 1 || num > collection.size()) std::cout << "Такого монстра нет!" << std::endl;
+					if (num < 1 || num > collection.size()) std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ!" << std::endl;
 				} while (num < 1 || num > collection.size());
 
 				try 
@@ -265,12 +265,12 @@ int main() {
 				break;
 				}
 			case Screen::Demonstration:
-				std::cout << "\nДемонстрация работы раннего и позднего связывания." << std::endl;
-				std::cout << "Создаётся объект класса Heal с указателем на абстрактный класс BaseMove:" << std::endl;
+				std::cout << "\nпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ." << std::endl;
+				std::cout << "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ Heal пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ BaseMove:" << std::endl;
 				std::unique_ptr<game::BaseMove> a = std::make_unique<game::Heal>(game::MoveTypes::Dance, 10, 35);
-				std::cout << "\nДемонстрация раннего связывания. Указатель на BaseMove - вызывается метод BaseMove::Describe() :" << std::endl;
+				std::cout << "\nпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ BaseMove - пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ BaseMove::Describe() :" << std::endl;
 				a->Describe();
-				std::cout << "\nДемонстрация позднего связывания. Настоящий тип объекта - Heal, вызывается метод Heal::Check() :" << std::endl;
+				std::cout << "\nпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ. пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ - Heal, пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ Heal::Check() :" << std::endl;
 				a->Check();
 				_getch();
 				currentScreen = Screen::MainMenu;
