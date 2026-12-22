@@ -16,23 +16,31 @@ namespace game
         std::cout << "Вызов коструктора c параметрами класса Team" << std::endl;
     }
 
-    Team::~Team()
+    Team::~Team() noexcept
     {
         std::cout << "Объект класса Team (отряд) уничтожен" << std::endl;
     }
 
+ 
+
     void Team::AddMonster(std::shared_ptr<Monster>& monster)
     {
-        if (monster != nullptr) {
-            auto f = std::find(m_list.begin(), m_list.end(), monster);
-            if (f==m_list.end()) {
-                if (m_list.size() < 6) {
-                    m_list.push_back(monster);
-                }
-                else std::cout << "Слишком много монстров в отряде!" << std::endl;
-            } else  std::cout << "Монстр уже в отряде!" << std::endl;
+
+        if (monster == nullptr) {
+            throw std::exception();
         }
 
+        auto f = std::find(m_list.begin(), m_list.end(), monster);
+        
+        if (f != m_list.end()) {
+            throw AlreadyInTeam();
+        }
+
+        if (m_list.size() >= 6) {
+            throw NoSpaceLeft();
+        }
+        
+        m_list.push_back(monster);
     }
 
     void Team::RemoveMonster(int index)

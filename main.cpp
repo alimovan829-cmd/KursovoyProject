@@ -7,24 +7,25 @@
 #include "team.hpp"
 #include <memory>
 
-enum class Screen { MainMenu, TeamView, Walk, Training, Collection, Demonstration};
+enum class Screen { MainMenu, TeamView, Walk, Collection, Demonstration};
 
 int main() {
 	setlocale(LC_ALL, "");
 
 	Screen currentScreen = Screen::MainMenu;
 	bool running = true;
+	bool safe_mode = false;
 
 	std::cout << "Чудесный мир битв\n\n";
 	std::cout << "Добро пожаловать!\n";
 
-	std::shared_ptr<game::Monster> m1 = std::make_shared<game::Monster>(game::Species::dragon, 1); 
-	std::shared_ptr<game::Monster> m2 = std::make_shared<game::Monster>(game::Species::mermaid, 5);
-	std::shared_ptr<game::Monster>m3 = std::make_shared<game::Monster>(game::Species::gnome, 1);
-	std::shared_ptr<game::Monster>m4 = std::make_shared<game::Monster>(game::Species::gnome, 10);
-	std::shared_ptr<game::Monster>m5 = std::make_shared<game::Monster>(game::Species::leshy, 3);
-	std::shared_ptr<game::Monster>m6 = std::make_shared<game::Monster>(game::Species::imp, 4);
-	std::shared_ptr<game::Monster>m7 = std::make_shared<game::Monster>(game::Species::leshy, 7);
+	std::shared_ptr<game::Monster> m1 = std::make_shared<game::Monster>(std::make_unique<game::Dragon>(), 1);
+	std::shared_ptr<game::Monster> m2 = std::make_shared<game::Monster>(std::make_unique<game::Mermaid>(), 5);
+	std::shared_ptr<game::Monster>m3 = std::make_shared<game::Monster>(std::make_unique<game::Gnome>(), 1);
+	std::shared_ptr<game::Monster>m4 = std::make_shared<game::Monster>(std::make_unique<game::Gnome>(), 10);
+	std::shared_ptr<game::Monster>m5 = std::make_shared<game::Monster>(std::make_unique<game::Leshy>(), 3);
+	std::shared_ptr<game::Monster>m6 = std::make_shared<game::Monster>(std::make_unique<game::Imp>(), 4);
+	std::shared_ptr<game::Monster>m7 = std::make_shared<game::Monster>(std::make_unique<game::Leshy>(), 7);
 	std::vector<std::shared_ptr<game::Monster>> collection({ m1, m2, m3, m4, m5, m6, m7});
 	game::Team current_team({ m1, m2, m3, m4});
 
@@ -40,8 +41,8 @@ int main() {
 				std::cout << "5. Выход" << std::endl;
 				switch (_getch()) {
 					case '1': currentScreen = Screen::TeamView; break;
-					case '2': currentScreen = Screen::Walk; break;
-					case '3': currentScreen = Screen::Training; break;
+					case '2': currentScreen = Screen::Walk; safe_mode = false;  break;
+					case '3': currentScreen = Screen::Walk; safe_mode = true;  break;
 					case '4': currentScreen = Screen::Demonstration; break;
 					case '5': running = false; break;
 				}
@@ -52,8 +53,8 @@ int main() {
 				std::cout << "\nВаш отряд:\n";
 				{
 					int n = 0;
-					for (std::shared_ptr<game::Monster> mon : current_team.GetList()) {
-						std::cout << ++n << ". " << game::Monster::SpeciesToString(mon->GetSpecie()) << ", lvl " << mon->GetLvl() << " { ";
+					for (const auto& mon : current_team.GetList()) {
+						std::cout << ++n << ". " << mon->GetSpecie().GetName() << ", lvl " << mon->GetLvl() << " { ";
 
 						const auto& moves = mon->GetMoves();
 
@@ -104,7 +105,12 @@ int main() {
 				std::shared_ptr<game::Monster> enemy;
 
 				do {		 //encounters 
-					enemy = std::make_unique<game::Monster>(game::Species::leshy, 7);
+					if (!safe_mode) {
+						enemy = std::make_unique<game::Monster>(std::make_unique<game::Leshy>(), 7);
+					}
+					else {
+						enemy = std::make_unique<game::Monster>();
+					}
 					do {		 //turns
 						system("cls");
 
@@ -119,33 +125,54 @@ int main() {
 						if (mon) {
 
 							std::cout << "Битва:" << std::endl;
-							std::cout << std::format("{} (lvl {}) {}/{} HP \t\tvs\t\t {}/{} HP {} (lvl {})", game::Monster::SpeciesToString(mon->GetSpecie()), mon->GetLvl(), mon->GetLeftHp(), mon->GetMaxHp(), enemy->GetLeftHp(), enemy->GetMaxHp(), game::Monster::SpeciesToString(enemy->GetSpecie()), enemy->GetLvl()) << std::endl;
-							std::cout << "\nВыберите действие:" << std::endl;
+							std::cout << std::format("{} (lvl {}) {}/{} HP \t\tvs\t\t {}/{} HP {} (lvl {})", mon->GetSpecie().GetName(), mon->GetLvl(), mon->GetLeftHp(), mon->GetMaxHp(), enemy->GetLeftHp(), enemy->GetMaxHp(), enemy->GetSpecie().GetName(), enemy->GetLvl()) << std::endl << std::endl;
 
 							const auto& moves = mon->GetMoves();
 
+							bool can_act = false;
 							for (size_t i = 0; i < moves.size(); i++) {
-								std::cout << std::format("{}. {} ({}/{})", i + 1, game::BaseMove::MovesToString(moves[i]->GetType()), moves[i]->GetLeftUse(), moves[i]->GetMaxUse());
-								std::cout << std::endl;
+								if (moves[i]->GetLeftUse() > 0) {
+									can_act = true; 
+									break;
+								}
 							}
 
-							do {
-								std::cin >> mv;
-								while (std::cin.get() != '\n')
-									continue;
+							if (can_act) {
+								std::cout << "Выберите действие:" << std::endl;
 
-								if (mv < 1 || mv > moves.size()) {
-									std::cout << "Такого действия нет!" << std::endl;
+								for (size_t i = 0; i < moves.size(); i++) {
+									std::cout << std::format("{}. {} ({}/{})", i + 1, game::BaseMove::MovesToString(moves[i]->GetType()), moves[i]->GetLeftUse(), moves[i]->GetMaxUse());
+									std::cout << std::endl;
 								}
-								else if (moves[mv - 1]->GetLeftUse() <= 0) std::cout << "Монстр слишком устал!" << std::endl;
-							} while (mv < 1 || mv > moves.size() || moves[mv - 1]->GetLeftUse() <= 0);
 
-							moves[mv - 1]->Use(mon, enemy);
-							_getch();
-							if (enemy->GetLeftHp() > 0) {
-								enemy->GetMoves()[0]->Use(enemy, mon);
+								do {
+									std::cin >> mv;
+									while (std::cin.get() != '\n')
+										continue;
+
+									if (mv < 1 || mv > moves.size()) {
+										std::cout << "Такого действия нет!" << std::endl;
+									}
+									else if (moves[mv - 1]->GetLeftUse() <= 0) std::cout << "Монстр слишком устал!" << std::endl;
+								} while (mv < 1 || mv > moves.size() || moves[mv - 1]->GetLeftUse() <= 0);
+
+								if (auto* usable = dynamic_cast<game::IUsable*>(moves[mv - 1].get())) {
+									usable->Use(mon, enemy);
+								}
+
+								_getch();
+							}
+							else {
+								mon->Struggle(enemy, safe_mode);
+								_getch();
+							}
+
+							if (enemy->GetLeftHp() > 0 && !safe_mode) {
+								if (auto* usable = dynamic_cast<game::IUsable*>(enemy->GetMoves()[0].get())) {
+									usable->Use(enemy, mon);
+								}
 								if (mon->GetLeftHp() <= 0) {
-									std::cout << std::format("{} теряет сознание!", game::Monster::SpeciesToString(mon->GetSpecie())) << std::endl;
+									std::cout << std::format("{} теряет сознание!", mon->GetSpecie().GetName()) << std::endl;
 								}
 								_getch();
 							}
@@ -160,6 +187,19 @@ int main() {
 
 					if (!lost) {
 						std::cout << "Вы победили!" << std::endl << std::endl;
+						try
+						{
+							mon->UpdateExp(enemy);
+						}
+						catch (const game::LevelCapReached& error)
+						{
+							std::cout << error.what();
+						}
+						catch (const game::SpecieCantLevelUp& error)
+						{
+							std::cout << error.what();
+						}
+						
 						enemy.reset();
 						std::cout << "Продолжить прогулку? (N - нет, любая клавиша - да) " << std::endl;
 						ch = _getch();
@@ -175,19 +215,13 @@ int main() {
 				break;
 			}
 
-			case Screen::Training:
-			{
-				currentScreen = Screen::MainMenu;
-				break;
-			}
-
 			case Screen::Collection:
 			{
 				std::cout << "\nВаша коллекция:\n";
 
 				int n = 0;
 				for (std::shared_ptr<game::Monster> mon : collection) {
-					std::cout << ++n << ". " << game::Monster::SpeciesToString(mon->GetSpecie()) << ", lvl " << mon->GetLvl() << " { ";
+					std::cout << ++n << ". " << mon->GetSpecie().GetName() << ", lvl " << mon->GetLvl() << " { ";
 
 					const auto& moves = mon->GetMoves();
 
@@ -209,104 +243,35 @@ int main() {
 					if (num < 1 || num > collection.size()) std::cout << "Такого монстра нет!" << std::endl;
 				} while (num < 1 || num > collection.size());
 
-				current_team.AddMonster(collection[num - 1]);
+				try 
+				{
+					current_team.AddMonster(collection[num - 1]);
+				}
+				catch (const game::AlreadyInTeam& error)
+				{
+					std::cout << error.what();
+				}
+				catch (const game::NoSpaceLeft& error)
+				{
+					std::cout << error.what();
+				}
+				catch (const std::exception& error)
+				{
+					std::cout << error.what();
+				}
 
 				currentScreen = Screen::TeamView;
 
 				break;
 				}
 			case Screen::Demonstration:
-				std::cout << std::endl;
-				std::cout << "Демонстрация работы поверхностного и глубокого копирования." << std::endl;
-				std::cout << "Поверхностная копия:" << std::endl;
-				std::cout << "Создаётся объект класса Team:" << std::endl;
-				game::Team team({ m1, m5, m4 });
-				int n = 0;
-				for (std::shared_ptr<game::Monster> mon : team.GetList()) {
-					std::cout << ++n << ". " << game::Monster::SpeciesToString(mon->GetSpecie()) << ", lvl " << mon->GetLvl() << " { ";
-
-					const auto& moves = mon->GetMoves();
-
-					for (size_t i = 0; i < moves.size(); ++i) {
-						std::cout << std::format("{} ({}/{})", game::BaseMove::MovesToString(moves[i]->GetType()), moves[i]->GetLeftUse(), moves[i]->GetMaxUse());
-
-						if (i < moves.size() - 1) {
-							std::cout << ", ";
-						}
-						else std::cout << " }";
-					}
-
-					std::cout << std::endl;
-				}
-				std::cout << "Создаётся копия объекта team_copy:" << std::endl;
-				game::Team team_copy = team;
-				n = 0;
-				for (std::shared_ptr<game::Monster> mon : team_copy.GetList()) {
-					std::cout << ++n << ". " << game::Monster::SpeciesToString(mon->GetSpecie()) << ", lvl " << mon->GetLvl() << " { ";
-
-					const auto& moves = mon->GetMoves();
-
-					for (size_t i = 0; i < moves.size(); ++i) {
-						std::cout << std::format("{} ({}/{})", game::BaseMove::MovesToString(moves[i]->GetType()), moves[i]->GetLeftUse(), moves[i]->GetMaxUse());
-
-						if (i < moves.size() - 1) {
-							std::cout << ", ";
-						}
-						else std::cout << " }";
-					}
-
-					std::cout << std::endl;
-				}
-				std::cout << "Вид первого монстра в team_copy меняется через метод SetSpecie():" << std::endl;
-				team_copy.GetList()[0]->SetSpecie(game::Species::imp);
-				n = 0;
-				for (std::shared_ptr<game::Monster> mon : team_copy.GetList()) {
-					std::cout << ++n << ". " << game::Monster::SpeciesToString(mon->GetSpecie()) << ", lvl " << mon->GetLvl() << " { ";
-
-					const auto& moves = mon->GetMoves();
-
-					for (size_t i = 0; i < moves.size(); ++i) {
-						std::cout << std::format("{} ({}/{})", game::BaseMove::MovesToString(moves[i]->GetType()), moves[i]->GetLeftUse(), moves[i]->GetMaxUse());
-
-						if (i < moves.size() - 1) {
-							std::cout << ", ";
-						}
-						else std::cout << " }";
-					}
-
-					std::cout << std::endl;
-				}
-				std::cout << std::format("Вид первого монстра в первоначальном team тоже изменится, так как объекты содержат указатели на одни и те же объекты класса Monster:") << std::endl;
-				n = 0;
-				for (std::shared_ptr<game::Monster> mon : team.GetList()) {
-					std::cout << ++n << ". " << game::Monster::SpeciesToString(mon->GetSpecie()) << ", lvl " << mon->GetLvl() << " { ";
-
-					const auto& moves = mon->GetMoves();
-
-					for (size_t i = 0; i < moves.size(); ++i) {
-						std::cout << std::format("{} ({}/{})", game::BaseMove::MovesToString(moves[i]->GetType()), moves[i]->GetLeftUse(), moves[i]->GetMaxUse());
-
-						if (i < moves.size() - 1) {
-							std::cout << ", ";
-						}
-						else std::cout << " }";
-					}
-
-					std::cout << std::endl;
-				}
-
-
-				std::cout << std::endl << "Глубокая копия:" << std::endl;
-				std::cout << "Создаётся объект monster класса Monster:" << std::endl;
-				game::Monster monster(game::Species::gnome, 12 );
-				std::cout << "Создаётся копия объекта monster_copy:" << std::endl;
-				game::Monster monster_copy = monster;
-				std::cout << "Вызывется метод Use() (использовать) первого действия монстра:" << std::endl;
-				monster.GetMoves()[0]->Use(std::make_shared<game::Monster>(monster), std::make_shared<game::Monster>(monster));
-				std::cout << std::format("Количество использований уменьшилось у monster: {}", monster.GetMoves()[0]->GetLeftUse()) << std::endl;
-				std::cout << std::format("И не уменьшилось у monster_copy: {}", monster_copy.GetMoves()[0]->GetLeftUse()) << std::endl;
-				std::cout << "Так происходит, потому что у каждого объекта Monster свои объекты действия. " << std::endl;
-
+				std::cout << "\nДемонстрация работы раннего и позднего связывания." << std::endl;
+				std::cout << "Создаётся объект класса Heal с указателем на абстрактный класс BaseMove:" << std::endl;
+				std::unique_ptr<game::BaseMove> a = std::make_unique<game::Heal>(game::MoveTypes::Dance, 10, 35);
+				std::cout << "\nДемонстрация раннего связывания. Указатель на BaseMove - вызывается метод BaseMove::Describe() :" << std::endl;
+				a->Describe();
+				std::cout << "\nДемонстрация позднего связывания. Настоящий тип объекта - Heal, вызывается метод Heal::Check() :" << std::endl;
+				a->Check();
 				_getch();
 				currentScreen = Screen::MainMenu;
 				break;

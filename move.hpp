@@ -8,7 +8,7 @@
 
 namespace game
 {
-    enum class MoveTypes { FireBall, Splash, WaterCannon, Song, Dig, RockThrow, Dance, Poison, Bite, Scratch, SadFace, Struggle };
+    enum class MoveTypes { FireBall, Splash, WaterCannon, Song, Dig, RockThrow, Dance, Poison, Bite, Scratch, SadFace };
     
     class Monster;
 
@@ -16,7 +16,7 @@ namespace game
     {
 
     protected:
-        MoveTypes m_type = MoveTypes::Struggle;
+        MoveTypes m_type = MoveTypes::FireBall;
         int m_maxUse = 0;
         int m_leftUse = 0;
 
@@ -26,16 +26,13 @@ namespace game
         BaseMove(const BaseMove& other) = default;    //Конструктор копирования
         BaseMove(BaseMove&& other) = default;     //Конструктор перемещения
 
-        virtual ~BaseMove();    //Виртуальный деструктор
-
-        virtual void Use(std::shared_ptr<Monster> mon, std::shared_ptr<Monster> enemy) = 0 {
-            if (m_leftUse > 0) {
-                m_leftUse--;
-            }
-        }
+        virtual ~BaseMove() noexcept;    //Виртуальный деструктор
 
         static std::string MovesToString(MoveTypes move);
         static std::shared_ptr<BaseMove> MakeMove(MoveTypes move);
+
+        void Describe() const;
+        virtual void Check() const = 0;
 
         [[nodiscard]] auto GetType() const
         {
@@ -69,13 +66,19 @@ namespace game
 
     };
 
-    class Attack : public BaseMove {
+    class IUsable {
+    public:
+        virtual ~IUsable() = default;
+        virtual void Use(std::shared_ptr<Monster> mon, std::shared_ptr<Monster> enemy) = 0;
+    };
+
+    class Attack : public BaseMove, public IUsable {
     private:
         int m_damage = 0;
 
     public:
         Attack(MoveTypes type, int maxUse, int damage);
-        ~Attack() override;
+        ~Attack() noexcept override;
         Attack(const Attack& other) = default;
         Attack(Attack&& other) = default;
 
@@ -87,15 +90,18 @@ namespace game
             return m_damage;
         }
 
+        void Describe() const;
+        void Check() const override;
+
     };
 
-    class Heal final : public BaseMove {
+    class Heal final : public BaseMove, public IUsable {
     private:
         int m_heal = 0;
 
     public:
         Heal(MoveTypes type, int maxUse, int heal);
-        ~Heal() override;
+        ~Heal() noexcept override;
         Heal(const Heal& other) = default;
         Heal(Heal&& other) = default;
 
@@ -105,6 +111,9 @@ namespace game
         {
             return m_heal;
         }
+
+        void Describe() const;
+        void Check() const override;
 
     };
 

@@ -6,7 +6,7 @@
 namespace game
 {
     BaseMove::BaseMove()
-        : m_type{MoveTypes::Struggle}
+        : m_type{MoveTypes::FireBall }
         , m_maxUse{ 0 }
         , m_leftUse{ 0 }
     {
@@ -21,7 +21,7 @@ namespace game
         std::cout << "Вызов коструктора с параметрами абстрактного класса BaseMove" << std::endl;
     }
 
-    BaseMove::~BaseMove()
+    BaseMove::~BaseMove() noexcept
     {
         std::cout << "Объект класса BaseMove уничтожен" << std::endl;
     }
@@ -34,7 +34,7 @@ namespace game
         case MoveTypes::Song:     return std::make_shared<Heal>(move, 5, 100);
         case MoveTypes::Dig:   return std::make_shared<Attack>(move, 35, 10);
         case MoveTypes::RockThrow:  return std::make_shared<Attack>(move, 25, 20);
-        case MoveTypes::Dance: return std::make_shared<Heal>(move, 35, 50);
+        case MoveTypes::Dance: return std::make_shared<Heal>(move, 10, 50);
         case MoveTypes::Poison:   return std::make_shared<Attack>(move, 15, 30);
         case MoveTypes::Bite:     return std::make_shared<Attack>(move, 30, 15);
         case MoveTypes::Scratch:     return std::make_shared<Attack>(move, 35, 10);
@@ -61,6 +61,10 @@ namespace game
         }
     }
 
+    void BaseMove::Describe() const {
+        std::cout << "Объект BaseMove" << std::endl;
+    }
+
 
     Attack::Attack(MoveTypes type, int maxUse, int damage)
         : BaseMove{ type, maxUse }
@@ -69,18 +73,25 @@ namespace game
         std::cout << "Вызов коструктора c параметрами производного класса Attack" << std::endl;
     }
 
-    Attack::~Attack()
+    Attack::~Attack() noexcept
     {
         std::cout << "Объект класса Attack уничтожен" << std::endl;
     }
 
     void Attack::Use(std::shared_ptr<Monster> mon, std::shared_ptr<Monster> enemy) {
-        BaseMove::Use(mon, enemy);
         if (m_leftUse > 0) {
-            std::cout << std::format("{} использовал атаку {}! Нанесено {} урона!", Monster::SpeciesToString(mon->GetSpecie()), BaseMove::MovesToString(m_type), m_damage) << std::endl;
+            m_leftUse--;
+            std::cout << std::format("{} использовал атаку {}! Нанесено {} урона!", mon->GetSpecie().GetName(), BaseMove::MovesToString(m_type), m_damage) << std::endl;
         }
         int a = enemy->GetLeftHp() - this->GetDamage();
         enemy->SetLeftHp(a>0?a:0);
+    }
+
+    void Attack::Describe() const {
+        std::cout << "Объект Attack" << std::endl;
+    }
+    void Attack::Check() const {
+        std::cout << std::format("Урон = {}", m_damage) << std::endl;
     }
 
     Heal::Heal(MoveTypes type, int maxUse, int heal)
@@ -90,7 +101,7 @@ namespace game
         std::cout << "Вызов коструктора c параметрами производного класса Heal" << std::endl;
     }
 
-    Heal::~Heal()
+    Heal::~Heal() noexcept
     {
         std::cout << "Объект класса Heal уничтожен" << std::endl;
     }
@@ -100,9 +111,17 @@ namespace game
         int b = mon->GetMaxHp();
         if (m_leftUse > 0) {
             m_leftUse--;
-            std::cout << std::format("{} использовал лечащее действие {}! Восстановлено {} единиц здоровья!", Monster::SpeciesToString(mon->GetSpecie()), BaseMove::MovesToString(m_type), m_heal - (a < b ? 0 : a-b) ) << std::endl;
+            std::cout << std::format("{} использовал лечащее действие {}! Восстановлено {} единиц здоровья!", mon->GetSpecie().GetName(), BaseMove::MovesToString(m_type), m_heal - (a < b ? 0 : a-b) )
+                << std::endl;
         }
         mon->SetLeftHp(a<b?a:b);
+    }
+
+    void Heal::Describe() const {
+        std::cout << "Объект Heal" << std::endl;
+    }
+    void Heal::Check() const {
+        std::cout << std::format("Исцеление = {}", m_heal) << std::endl;
     }
 
 } // namespace game

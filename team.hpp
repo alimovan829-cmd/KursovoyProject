@@ -18,7 +18,7 @@ namespace game
     public:
         Team(const std::vector<std::shared_ptr<Monster>> monsters);
         Team(const Team&) = default;
-        ~Team();
+        ~Team() noexcept;
 
         Team() = delete;
         Team(Team&&) = delete;
@@ -34,6 +34,17 @@ namespace game
         void UpdateExp(int exp);
         void AddMonster(std::shared_ptr<Monster>& monster);
         void RemoveMonster(int index);
+    };
+
+    class NoSpaceLeft : public std::runtime_error {
+    public:
+        explicit NoSpaceLeft() : std::runtime_error{ "Слишком много монстров в отряде!" }
+        {}
+    };
+    class AlreadyInTeam : public std::runtime_error {
+    public:
+        explicit AlreadyInTeam() : std::runtime_error{ "Монстр уже в отряде!" }
+        {}
     };
 
 } // namespace game
