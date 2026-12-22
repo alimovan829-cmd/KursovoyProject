@@ -24,14 +24,15 @@ namespace Lab3Part1
         {
             if (monster != null)
             {
-                if (!_list_m.Contains(monster))
+                if (_list_m.Contains(monster))
                 {
-                    if (_list_m.Count() < 6) 
-                    {
-                        _list_m.Add(monster);
-                    } else Console.WriteLine("Слишком много монстров в отряде!");
+                    throw new AlreadyInTeamException();
                 }
-                else Console.WriteLine("Монстр уже в отряде!");
+                if (_list_m.Count() >= 6)
+                {
+                    throw new NoSpaceLeftException();
+                }
+                _list_m.Add(monster);
             }
         }
         public void RemoveMonster(int index)
@@ -74,4 +75,13 @@ namespace Lab3Part1
             return copy;
         }
     }
+    public class NoSpaceLeftException : Exception
+    {
+        public NoSpaceLeftException() : base("Слишком много монстров в отряде!") { }
+    }
+    public class AlreadyInTeamException : Exception
+    {
+        public AlreadyInTeamException() : base("Монстр уже в отряде!") { }
+    }
+
 }

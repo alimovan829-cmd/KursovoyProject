@@ -1,15 +1,17 @@
-﻿using static Lab3Part1.Team;
-using static Lab3Part1.Monster;
-using static Lab3Part1.BaseMove;
-using Lab3Part1;
+﻿using Lab3Part1;
+using System;
 using System.Runtime.CompilerServices;
+using static Lab3Part1.BaseMove;
+using static Lab3Part1.Monster;
+using static Lab3Part1.Team;
 using static System.Math;
 
 
 Screen currentScreen = Screen.MainMenu;
 bool running = true;
+bool safe_mode = false;
 
-Monster m1 = new (0, Monster.Species.dragon, 1), m2 = new (1, Monster.Species.mermaid, 5), m3 = new (2, Monster.Species.gnome, 1), m4 = new (3, Monster.Species.gnome, 10), m5 = new (4, Monster.Species.leshy, 3), m6 = new (5, Monster.Species.imp, 4), m7 = new (6, Monster.Species.leshy, 7);
+Monster m1 = new (new Dragon(), 1), m2 = new (new Mermaid(), 5), m3 = new (new Gnome(), 1), m4 = new (new Gnome(), 10), m5 = new (new Leshy(), 3), m6 = new (new Imp(), 4), m7 = new (new Leshy(), 7);
 Team current_team = new Team(new List<Monster> {m1, m2, m3, m4});
 List<Monster> collection = new List<Monster> { m1, m2, m3, m4, m5, m6, m7 };
 
@@ -34,9 +36,11 @@ while (running)
                     break;
                 case '2':
                     currentScreen=Screen.Walk;
+                    safe_mode = false;
                     break;
                 case '3':
-                    currentScreen = Screen.Training;
+                    currentScreen = Screen.Walk;
+                    safe_mode = true;
                     break;
                 case '4':
                     currentScreen = Screen.Demonstration;
@@ -54,7 +58,7 @@ while (running)
                 int n = 0;
                 foreach (Monster mon in current_team.List_m)
                 {
-                    Console.Write($"{++n}. {Monster.SpeciesToString(mon.Specie)}, lvl {mon.Lvl} [ ");
+                    Console.Write($"{++n}. {mon.Specie.Name}, lvl {mon.Lvl} [ ");
 
                     List<BaseMove> moves = mon.KnownMoves;
 
@@ -105,7 +109,14 @@ while (running)
 
             do
             {
-                enemy = new Monster(0, Monster.Species.leshy, 7);
+                if (!safe_mode)
+                {
+                    enemy = new Monster(new Leshy(), 7);
+                }
+                else
+                {
+                    enemy = new Monster();
+                }
                 do
                 {
                     Console.Clear();
@@ -122,34 +133,53 @@ while (running)
                     if (ally!=null)
                     {
                         Console.WriteLine("Битва:");
-                        Console.WriteLine($"{Monster.SpeciesToString(ally.Specie)} (lvl {ally.Lvl}) {ally.LeftHp}/{ally.MaxHp} HP \t\tvs\t\t {enemy.LeftHp}/{enemy.MaxHp} HP {Monster.SpeciesToString(enemy.Specie)} (lvl {enemy.Lvl})");
-                        Console.WriteLine("\nВыберите действие:");
-
-                        for (int i = 0; i<ally.KnownMoves.Count; i++)
+                        Console.WriteLine($"{ally.Specie.Name} (lvl {ally.Lvl}) {ally.LeftHp}/{ally.MaxHp} HP \t\tvs\t\t {enemy.LeftHp}/{enemy.MaxHp} HP {enemy.Specie.Name} (lvl {enemy.Lvl})");
+                        
+                        bool can_act = false;
+                        for (int i = 0; i < ally.KnownMoves.Count; i++)
                         {
-                            Console.WriteLine($"{i+1}. {BaseMove.MoveToString( ally.KnownMoves[i].Type)} ({ally.KnownMoves[i].LeftUse}/{ally.KnownMoves[i].MaxUse})");
+                            if (ally.KnownMoves[i].LeftUse > 0) { can_act = true; break; }
                         }
 
-                        do
+                        if (can_act)
                         {
-                            string? input = Console.ReadLine();
-                            bool result = int.TryParse(input, out mv);
+                            Console.WriteLine("\nВыберите действие:");
 
-                            if (mv < 1 || mv > ally.KnownMoves.Count() || !result)
+                            for (int i = 0; i < ally.KnownMoves.Count; i++)
                             {
-                                Console.WriteLine("Такого действия нет!");
+                                Console.WriteLine($"{i + 1}. {BaseMove.MoveToString(ally.KnownMoves[i].Type)} ({ally.KnownMoves[i].LeftUse}/{ally.KnownMoves[i].MaxUse})");
                             }
-                            else if (ally.KnownMoves[mv - 1].LeftUse <= 0) Console.WriteLine("Монстр слишком устал!");
-                        } while (mv<1 || mv > ally.KnownMoves.Count || ally.KnownMoves[mv-1].LeftUse <=0);
 
-                        ally.KnownMoves[mv - 1].Use(ally, enemy);
-                        Console.ReadKey();
-                        if (enemy.LeftHp > 0)
-                        {
-                            enemy.KnownMoves[0].Use(enemy, ally);
-                            if (ally.LeftHp <=0 )
+                            do
                             {
-                                Console.WriteLine($"{Monster.SpeciesToString(ally.Specie)} теряет сознание!");
+                                string? input = Console.ReadLine();
+                                bool result = int.TryParse(input, out mv);
+
+                                if (mv < 1 || mv > ally.KnownMoves.Count() || !result)
+                                {
+                                    Console.WriteLine("Такого действия нет!");
+                                }
+                                else if (ally.KnownMoves[mv - 1].LeftUse <= 0) Console.WriteLine("Монстр слишком устал!");
+                            } while (mv < 1 || mv > ally.KnownMoves.Count || ally.KnownMoves[mv - 1].LeftUse <= 0);
+
+                            if (ally.KnownMoves[mv - 1] is IUsable usable) {
+                                usable.Use(ally, enemy);
+                            }
+                        }
+                        else
+                        {
+                            ally.Struggle(enemy, safe_mode);
+                        }
+                        Console.ReadKey();
+
+                        if (enemy.LeftHp > 0 && !safe_mode)
+                        {
+                            if (enemy.KnownMoves[0] is IUsable usable) {
+                                usable.Use(enemy, ally);
+                            }
+                            if (ally.LeftHp <= 0)
+                            {
+                                Console.WriteLine($"{ally.Specie.Name} теряет сознание!");
                             }
                             Console.ReadKey();
                         }
@@ -167,6 +197,22 @@ while (running)
                 if (!lost)
                 {
                     Console.WriteLine("Вы победили!");
+                    try
+                    {
+                        ally.UpdateExp(enemy);
+                    }
+                    catch (LevelCapReachedException e)
+                    {
+                        Console.WriteLine(e.Message);
+                    }
+                    catch (SpecieCantLevelUpException e)
+                    {
+                        Console.WriteLine(e.Message);
+                    }
+                    finally
+                    {
+                        Console.WriteLine("Попытка повышения уровня");
+                    }
                     enemy = null;
                     Console.WriteLine("Продолжить прогулку? (N - нет, любая клавиша - да)");
                     ch = Console.ReadKey(true).KeyChar;
@@ -183,9 +229,6 @@ while (running)
             currentScreen = Screen.MainMenu;
             break;
 
-        case Screen.Training:
-            currentScreen = Screen.MainMenu;
-            break;
 
         case Screen.Collection:
             Console.WriteLine("\nВаша коллекция:");
@@ -194,7 +237,7 @@ while (running)
                 int n = 0;
                 foreach (Monster mon in collection)
                 {
-                    Console.Write($"{++n}. {Monster.SpeciesToString(mon.Specie)}, lvl {mon.Lvl} [ ");
+                    Console.Write($"{++n}. {mon.Specie.Name}, lvl {mon.Lvl} [ ");
 
                     List<BaseMove> moves = mon.KnownMoves;
 
@@ -216,9 +259,24 @@ while (running)
                     if (!int.TryParse(Console.ReadLine(), out num) || num < 1 || num > collection.Count()) Console.WriteLine("Такого монстра нет!");
                 } while (num < 1 || num > collection.Count());
 
-                current_team.AddMonster(collection[num - 1]);
+                try
+                {
+                    current_team.AddMonster(collection[num - 1]);
+                }
+                catch (AlreadyInTeamException e)
+                {
+                    Console.WriteLine(e.Message);
+                }
+                catch (NoSpaceLeftException e)
+                {
+                    Console.WriteLine(e.Message);
+                }
+                finally
+                {
+                    Console.WriteLine("Попытка пополнения команды");
+                }
 
-                currentScreen = Screen.TeamView;
+                    currentScreen = Screen.TeamView;
                 break;
             }
         case Screen.Demonstration:
@@ -227,4 +285,4 @@ while (running)
             break;
     }
 }
-enum Screen { MainMenu, TeamView, Walk, Training, Collection, Demonstration };
+enum Screen { MainMenu, TeamView, Walk, Collection, Demonstration };
