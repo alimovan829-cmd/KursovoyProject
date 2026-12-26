@@ -44,6 +44,7 @@ namespace Lab3Part1
         public int LeftUse
         {
             get => _leftUse;
+            set => _leftUse = value;
         }
         protected BaseMove(MoveTypes type, int maxUse)
         {
@@ -126,4 +127,32 @@ namespace Lab3Part1
             ally.LeftHp = a < b ? a : b;
         }
     }
+
+    public class Movebox<T> where T : BaseMove
+    {
+        private List<T> _knownMoves = new List<T>();
+        public List<T> KnownMoves { get => _knownMoves; }
+        public void Add(T move) => _knownMoves.Add(move);
+        public T this[int index] => _knownMoves[index];
+        public int Count => _knownMoves.Count;
+        public void ReplenishUse()
+        {
+            foreach (T move in _knownMoves)
+            {
+                move.LeftUse = move.MaxUse;
+            }
+        }
+        public List<T> ReleaseAll()
+        {
+            var released = new List<T>(_knownMoves);
+            _knownMoves.Clear();
+            return released;
+        }
+        public void TakeAll<U>(Movebox<U> other) where U : T 
+        {
+            _knownMoves.AddRange(other.ReleaseAll().Cast<T>());
+        }
+
+    }
+
 }

@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
+using System.Numerics;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using static Lab3Part1.BaseMove;
-using static Lab3Part1.Monster;
 
 namespace Lab3Part1
 {
@@ -21,7 +23,7 @@ namespace Lab3Part1
                 this._base_hp = base_hp;
             }
             public abstract ISpecie Clone();
-            public abstract List<BaseMove> PutMoves();
+            public abstract Movebox<BaseMove> PutMoves();
             public int PutHp(int lvl)
             {
                 return (_base_hp * lvl / 100 + lvl + 10);
@@ -39,9 +41,12 @@ namespace Lab3Part1
             {
                 return (Dragon)this.MemberwiseClone();
             }
-            public override List<BaseMove> PutMoves()
+            public override Movebox<BaseMove> PutMoves()
             {
-                return new List<BaseMove> { BaseMove.MakeMove(MoveTypes.FireBall), BaseMove.MakeMove(MoveTypes.Dance)};
+                Movebox<BaseMove> box = new Movebox<BaseMove>();
+                box.Add(BaseMove.MakeMove(MoveTypes.FireBall));
+                box.Add(BaseMove.MakeMove(MoveTypes.Dance));
+                return box;
             }
         }
         public class Mermaid : ISpecie
@@ -53,9 +58,12 @@ namespace Lab3Part1
             {
                 return (Mermaid)this.MemberwiseClone();
             }
-            public override List<BaseMove> PutMoves()
+            public override Movebox<BaseMove> PutMoves()
             {
-                return new List<BaseMove> { BaseMove.MakeMove(MoveTypes.Splash), BaseMove.MakeMove(MoveTypes.WaterCannon) };
+                Movebox<BaseMove> box = new Movebox<BaseMove>();
+                box.Add(BaseMove.MakeMove(MoveTypes.Splash));
+                box.Add(BaseMove.MakeMove(MoveTypes.WaterCannon));
+                return box;
             }
         }
         public class Gnome : ISpecie
@@ -67,9 +75,11 @@ namespace Lab3Part1
             {
                 return (Gnome)this.MemberwiseClone();
             }
-            public override List<BaseMove> PutMoves()
+            public override Movebox<BaseMove> PutMoves()
             {
-                return new List<BaseMove> { BaseMove.MakeMove(MoveTypes.Dig) };
+                Movebox<BaseMove> box = new Movebox<BaseMove>();
+                box.Add(BaseMove.MakeMove(MoveTypes.Dig));
+                return box;
             }
         }
         public class Imp : ISpecie
@@ -81,9 +91,12 @@ namespace Lab3Part1
             {
                 return (Imp)this.MemberwiseClone();
             }
-            public override List<BaseMove> PutMoves()
+            public override Movebox<BaseMove> PutMoves()
             {
-                return new List<BaseMove> { BaseMove.MakeMove(MoveTypes.Bite), BaseMove.MakeMove(MoveTypes.Dance) };
+                Movebox<BaseMove> box = new Movebox<BaseMove>();
+                box.Add(BaseMove.MakeMove(MoveTypes.Bite));
+                box.Add(BaseMove.MakeMove(MoveTypes.Dance));
+                return box;
             }
         }
         public class Leshy : ISpecie
@@ -95,9 +108,11 @@ namespace Lab3Part1
             {
                 return (Leshy)this.MemberwiseClone();
             }
-            public override List<BaseMove> PutMoves()
+            public override Movebox<BaseMove> PutMoves()
             {
-                return new List<BaseMove> { BaseMove.MakeMove(MoveTypes.Dig) };
+                Movebox<BaseMove> box = new Movebox<BaseMove>();
+                box.Add(BaseMove.MakeMove(MoveTypes.Dig));
+                return box;
             }
         }
         public class Dummy : ISpecie
@@ -109,55 +124,44 @@ namespace Lab3Part1
             {
                 return (Dummy)this.MemberwiseClone();
             }
-            public override List<BaseMove> PutMoves()
+            public override Movebox<BaseMove> PutMoves()
             {
-                return new List<BaseMove> {  };
+                Movebox<BaseMove> box = new Movebox<BaseMove>();
+                return box;
             }
         }
 
         private int _id;
         private ISpecie _specie;
-        private int _lvl;
-        private int _exp;
+        private LevelBox _level;
         private int _maxhp;
         private int _lefthp;
-        private List<BaseMove> _knownMoves;
+        private Movebox<BaseMove> _movebox;
         private static int _nextID = 0;
         public int Id { get => _id ; }
         public ISpecie Specie { get => _specie; }
-        public int Lvl { get => _lvl; private set => _lvl = value; }
-
-        public int Exp { get => _exp; private set => _exp = value; }
+        public LevelBox Level { get => _level; private set => _level = value; }
         public int MaxHp { get => _maxhp; set => _maxhp = value; }
         public int LeftHp { get => _lefthp; set => _lefthp = value; }
-        public List<BaseMove> KnownMoves { get => _knownMoves; }
+        public Movebox<BaseMove> Movebox { get => _movebox; set => _movebox = value; }
 
-        public Monster()
-        {
-            _id = _nextID++;
-            _specie = new Dummy();
-            _lvl = 1;
-            _exp = 1;
-            _maxhp = _specie.PutHp(1);
-            _lefthp = _maxhp;
-            _knownMoves = _specie.PutMoves();
-        }
         public Monster(ISpecie specie, int lvl)
         {
             _id = _nextID++;
             _specie = specie;
-            _lvl = lvl;
-            _exp = (int)Math.Pow(lvl, 3);
+            _level = new LevelBox(lvl);
             _maxhp = specie.PutHp(lvl);
             _lefthp = _maxhp;
-            _knownMoves = specie.PutMoves();
+            _movebox = specie.PutMoves();
         }
+
+        public Monster() : this(new Dummy(), 1) { }
 
         public Monster DeepCopy()
         {
             var copy = (Monster)MemberwiseClone();
             copy._specie = _specie.Clone();
-            copy._knownMoves = _specie.PutMoves();
+            copy._movebox = _specie.PutMoves();
             return copy;
         }
 
@@ -165,29 +169,30 @@ namespace Lab3Part1
         {
             this._id = _nextID++;
             this._specie = other._specie.Clone();
-            this._lvl = other._lvl;
+            this._level = other._level.Clone();
             this._maxhp = other._maxhp;
             this._lefthp = _maxhp;
-            this._knownMoves = _specie.PutMoves();
+            this._movebox = _specie.PutMoves();
         }
 
         public override bool Equals(object? obj) =>
-            obj is Monster other && MaxHp == other.MaxHp && Lvl == other.Lvl && Specie == other.Specie && KnownMoves == other.KnownMoves;
+            obj is Monster other && MaxHp == other.MaxHp && Level == other.Level && Specie == other.Specie;
         public override int GetHashCode() => Id.GetHashCode();
 
         public void Dispose() => Console.WriteLine($"Монстр {_specie.Name} отпущен");
 
         public override string ToString()
         {
-            string a = $"{_specie.Name} (lvl {_lvl}): ";
-            for (int i = 0; i < _knownMoves.Count(); ++i)
+            string a = $"{_specie.Name} {_level.ToString()}: [";
+            for (int i = 0; i < _movebox.Count; ++i)
             {
-                a = a + _knownMoves[i].ToString();
-                if (i < _knownMoves.Count() - 1)
+                a = a + _movebox[i].ToString();
+                if (i < _movebox.Count - 1)
                 {
-                    a = a + " ";
+                    a = a + ", ";
                 }
             }
+            a = a + "]";
             return a;
         }
 
@@ -208,31 +213,31 @@ namespace Lab3Part1
 
         public void UpdateExp(Monster enemy)
         {
-            if (this.Specie is Dummy)
+            if (this.Specie is Dummy) throw new SpecieCantLevelUpException();
+            if (this.Level.Lvl >= 100) throw new LevelCapReachedException();
+            int value = enemy.MaxHp * enemy.Level.Lvl;
+            if (this.Level.UpdateLvl(value))
             {
-                throw new SpecieCantLevelUpException();
-            }
-            if (this.Lvl >= 100)
-            {
-                throw new LevelCapReachedException();
-            }
-            this.Exp = this.Exp + enemy.MaxHp * enemy.Lvl;
-            this.UpdateLvl();
-        }
-
-        public void UpdateLvl()
-        {
-            if (Math.Pow(this.Lvl + 1, 3) <= this.Exp)
-            {
-                this.Lvl = (int)Math.Cbrt(this.Exp);
-                Console.WriteLine($"{_specie.Name} поднялся до {this.Lvl} уровня!");
-                int a = this.Specie.PutHp(this.Lvl);
-                if (this.LeftHp >= this.MaxHp)
-                {
-                    this.LeftHp=a;
-                }
+                Console.WriteLine($"{_specie.Name} поднялся до {this.Level.Lvl} уровня!");
+                int a = this.Specie.PutHp(this.Level.Lvl);
+                if (this.LeftHp >= this.MaxHp) this.LeftHp = a;
                 this.MaxHp = a;
             }
+
+        }
+
+        public void UpdateExp(int value)
+        {
+            if (this.Specie is Dummy) throw new SpecieCantLevelUpException();
+            if (this.Level.Lvl >= 100) throw new LevelCapReachedException();
+            if (this.Level.UpdateLvl(value))
+            {
+                Console.WriteLine($"{_specie.Name} поднялся до {this.Level.Lvl} уровня!");
+                int a = this.Specie.PutHp(this.Level.Lvl);
+                if (this.LeftHp >= this.MaxHp) this.LeftHp = a;
+                this.MaxHp = a;
+            }
+
         }
 
         public class LevelCapReachedException : Exception
@@ -245,4 +250,54 @@ namespace Lab3Part1
         }
     }
 
+    public class LevelBox
+    {
+        private int _exp = 1;
+        private int _lvl = 1;
+        public int Exp { get => _exp; private set => _exp = value; }
+        public int Lvl { get => _lvl; private set => _lvl = value; }
+        public LevelBox(int lvl, int exp = 0)
+        {
+            _exp = Convert.ToInt32(Math.Pow(lvl, 3)) + exp;
+            _lvl = Convert.ToInt32(Math.Cbrt(_exp));
+        }
+        public LevelBox() : this(1) { }
+        public static LevelBox operator +(LevelBox left, LevelBox right) => new(left.Lvl + right.Lvl);
+        public static LevelBox operator *(LevelBox level, int count) => new(level.Lvl * count);
+        public static bool operator ==(LevelBox left, LevelBox right) => (left.Lvl ==right._lvl && left.Exp == right.Exp);
+        public static bool operator !=(LevelBox left, LevelBox right) => !(left == right);
+        public static bool operator <(LevelBox left, LevelBox right) => (left.Exp < right.Exp);
+        public static bool operator >(LevelBox left, LevelBox right) => (left.Exp > right.Exp);
+
+        public bool Equals(LevelBox other) => this == other;
+        public override bool Equals(object? obj) =>
+        obj is LevelBox other && Equals(other);
+        public override int GetHashCode() => Exp.GetHashCode();
+        public int CompareTo(LevelBox other) => Exp.CompareTo(other.Exp);
+        public override string ToString() => $"(lvl {Lvl})";
+        public LevelBox Clone()
+        {
+            return (LevelBox)this.MemberwiseClone();
+        }
+
+        public bool UpdateLvl(int value)
+        {
+            this.Exp += value;
+            if (Math.Pow(this.Lvl + 1, 3) <= this.Exp)
+            {
+                this.Lvl = (int)Math.Cbrt(this.Exp);
+                return true;
+            }
+            else return false;
+        }
+
+    }
+
+    public static class Maths
+    {
+        public static T Sum<T>(T a, T b) where T : IAdditionOperators<T, T, T>
+        {
+            return a + b;
+        }
+    }
 }

@@ -58,20 +58,7 @@ while (running)
                 int n = 0;
                 foreach (Monster mon in current_team.List_m)
                 {
-                    Console.Write($"{++n}. {mon.Specie.Name}, lvl {mon.Lvl} [ ");
-
-                    List<BaseMove> moves = mon.KnownMoves;
-
-                    for (int i = 0; i < moves.Count(); ++i)
-                    {
-                        Console.Write($"{BaseMove.MoveToString(moves[i].Type)} ({moves[i].MaxUse}/{moves[i].LeftUse})");
-
-                        if (i < moves.Count() - 1)
-                        {
-                            Console.Write(", ");
-                        }
-                        else Console.Write(" ]\n");
-                    }
+                    Console.Write($"{++n}. {mon.ToString()}\n");
                 }
             }
 
@@ -133,21 +120,21 @@ while (running)
                     if (ally!=null)
                     {
                         Console.WriteLine("Битва:");
-                        Console.WriteLine($"{ally.Specie.Name} (lvl {ally.Lvl}) {ally.LeftHp}/{ally.MaxHp} HP \t\tvs\t\t {enemy.LeftHp}/{enemy.MaxHp} HP {enemy.Specie.Name} (lvl {enemy.Lvl})");
+                        Console.WriteLine($"{ally.Specie.Name} {ally.Level.ToString()} {ally.LeftHp}/{ally.MaxHp} HP \t\tvs\t\t {enemy.LeftHp}/{enemy.MaxHp} HP {enemy.Specie.Name} {enemy.Level.ToString()}");
                         
                         bool can_act = false;
-                        for (int i = 0; i < ally.KnownMoves.Count; i++)
+                        for (int i = 0; i < ally.Movebox.Count; i++)
                         {
-                            if (ally.KnownMoves[i].LeftUse > 0) { can_act = true; break; }
+                            if (ally.Movebox[i].LeftUse > 0) { can_act = true; break; }
                         }
 
                         if (can_act)
                         {
                             Console.WriteLine("\nВыберите действие:");
 
-                            for (int i = 0; i < ally.KnownMoves.Count; i++)
+                            for (int i = 0; i < ally.Movebox.Count; i++)
                             {
-                                Console.WriteLine($"{i + 1}. {BaseMove.MoveToString(ally.KnownMoves[i].Type)} ({ally.KnownMoves[i].LeftUse}/{ally.KnownMoves[i].MaxUse})");
+                                Console.WriteLine($"{i + 1}. {BaseMove.MoveToString(ally.Movebox[i].Type)} ({ally.Movebox[i].LeftUse}/{ally.Movebox[i].MaxUse})");
                             }
 
                             do
@@ -155,14 +142,14 @@ while (running)
                                 string? input = Console.ReadLine();
                                 bool result = int.TryParse(input, out mv);
 
-                                if (mv < 1 || mv > ally.KnownMoves.Count() || !result)
+                                if (mv < 1 || mv > ally.Movebox.Count || !result)
                                 {
                                     Console.WriteLine("Такого действия нет!");
                                 }
-                                else if (ally.KnownMoves[mv - 1].LeftUse <= 0) Console.WriteLine("Монстр слишком устал!");
-                            } while (mv < 1 || mv > ally.KnownMoves.Count || ally.KnownMoves[mv - 1].LeftUse <= 0);
+                                else if (ally.Movebox[mv - 1].LeftUse <= 0) Console.WriteLine("Монстр слишком устал!");
+                            } while (mv < 1 || mv > ally.Movebox.Count || ally.Movebox[mv - 1].LeftUse <= 0);
 
-                            if (ally.KnownMoves[mv - 1] is IUsable usable) {
+                            if (ally.Movebox[mv - 1] is IUsable usable) {
                                 usable.Use(ally, enemy);
                             }
                         }
@@ -174,7 +161,7 @@ while (running)
 
                         if (enemy.LeftHp > 0 && !safe_mode)
                         {
-                            if (enemy.KnownMoves[0] is IUsable usable) {
+                            if (enemy.Movebox[0] is IUsable usable) {
                                 usable.Use(enemy, ally);
                             }
                             if (ally.LeftHp <= 0)
@@ -224,6 +211,7 @@ while (running)
             foreach (Monster mons in current_team.List_m)
             {
                 mons.LeftHp = mons.MaxHp;
+                mons.Movebox.ReplenishUse();
             }
 
             currentScreen = Screen.MainMenu;
@@ -237,20 +225,7 @@ while (running)
                 int n = 0;
                 foreach (Monster mon in collection)
                 {
-                    Console.Write($"{++n}. {mon.Specie.Name}, lvl {mon.Lvl} [ ");
-
-                    List<BaseMove> moves = mon.KnownMoves;
-
-                    for (int i = 0; i < moves.Count(); ++i)
-                    {
-                        Console.Write($"{BaseMove.MoveToString(moves[i].Type)} ({moves[i].MaxUse}/{moves[i].LeftUse})");
-
-                        if (i < moves.Count() - 1)
-                        {
-                            Console.Write(", ");
-                        }
-                        else Console.Write(" ]\n");
-                    }
+                    Console.Write($"{++n}. {mon.ToString()}\n");
                 }
                 int num;
                 do
