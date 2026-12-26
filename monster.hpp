@@ -1,15 +1,18 @@
 #pragma once
-
+#include <iostream>
 #include <cstdint>
 #include <string>
 #include <string_view>
 #include "move.hpp"
 #include <vector>
 #include <memory>
+#include <format>
+
 
 namespace game
 {
-    
+    class Level;
+
     class BaseSpecie {
     protected:
         std::string m_name = "-";
@@ -21,7 +24,7 @@ namespace game
     public:
         virtual ~BaseSpecie() = default;
         virtual std::unique_ptr<BaseSpecie> Clone() const = 0;
-        virtual std::vector<std::shared_ptr<BaseMove>> PutMoves() const = 0;
+        virtual std::unique_ptr<MoveBox<BaseMove>> PutMoves() const = 0;
         int PutHp(int lvl) const {
             return (m_base_hp * lvl / 100 + lvl + 10);
         }
@@ -39,8 +42,11 @@ namespace game
         std::unique_ptr<BaseSpecie> Clone() const override {
             return std::make_unique<Dragon>(*this);
         }
-        std::vector<std::shared_ptr<BaseMove>> PutMoves() const override {
-            return { BaseMove::MakeMove(MoveTypes::FireBall), BaseMove::MakeMove(MoveTypes::Dance) };
+        std::unique_ptr<MoveBox<BaseMove>> PutMoves() const override {
+            auto box = std::make_unique<MoveBox<BaseMove>>();
+            box->Add(BaseMove::MakeMove(MoveTypes::FireBall));
+            box->Add(BaseMove::MakeMove(MoveTypes::Dance));
+            return box;
         }
     };
     class Mermaid : public BaseSpecie {
@@ -52,8 +58,11 @@ namespace game
         std::unique_ptr<BaseSpecie> Clone() const override {
             return std::make_unique<Mermaid>(*this);
         }
-        std::vector<std::shared_ptr<BaseMove>> PutMoves() const override {
-            return { BaseMove::MakeMove(MoveTypes::Splash), BaseMove::MakeMove(MoveTypes::WaterCannon) };
+        std::unique_ptr<MoveBox<BaseMove>> PutMoves() const override {
+            auto box = std::make_unique<MoveBox<BaseMove>>();
+            box->Add(BaseMove::MakeMove(MoveTypes::Splash));
+            box->Add(BaseMove::MakeMove(MoveTypes::WaterCannon));
+            return box;
         }
     };
     class Gnome : public BaseSpecie {
@@ -65,8 +74,10 @@ namespace game
         std::unique_ptr<BaseSpecie> Clone() const override {
             return std::make_unique<Gnome>(*this);
         }
-        std::vector<std::shared_ptr<BaseMove>> PutMoves() const override {
-            return { BaseMove::MakeMove(MoveTypes::Dig) };
+        std::unique_ptr<MoveBox<BaseMove>> PutMoves() const override {
+            auto box = std::make_unique<MoveBox<BaseMove>>();
+            box->Add(BaseMove::MakeMove(MoveTypes::Dig));
+            return box;
         }
     };
     class Imp : public BaseSpecie {
@@ -78,8 +89,11 @@ namespace game
         std::unique_ptr<BaseSpecie> Clone() const override {
             return std::make_unique<Imp>(*this);
         }
-        std::vector<std::shared_ptr<BaseMove>> PutMoves() const override {
-            return { BaseMove::MakeMove(MoveTypes::Bite), BaseMove::MakeMove(MoveTypes::Dance) };
+        std::unique_ptr<MoveBox<BaseMove>> PutMoves() const override {
+            auto box = std::make_unique<MoveBox<BaseMove>>();
+            box->Add(BaseMove::MakeMove(MoveTypes::Bite));
+            box->Add(BaseMove::MakeMove(MoveTypes::Dance));
+            return box;
         }
     };
     class Leshy : public BaseSpecie {
@@ -91,8 +105,10 @@ namespace game
         std::unique_ptr<BaseSpecie> Clone() const override {
             return std::make_unique<Leshy>(*this);
         }
-        std::vector<std::shared_ptr<BaseMove>> PutMoves() const override {
-            return { BaseMove::MakeMove(MoveTypes::Dig) };
+        std::unique_ptr<MoveBox<BaseMove>> PutMoves() const override {
+            auto box = std::make_unique<MoveBox<BaseMove>>();
+            box->Add(BaseMove::MakeMove(MoveTypes::Dig));
+            return box;
         }
     };
     class Dummy : public BaseSpecie {
@@ -104,8 +120,9 @@ namespace game
         std::unique_ptr<BaseSpecie> Clone() const override {
             return std::make_unique<Dummy>(*this);
         }
-        std::vector<std::shared_ptr<BaseMove>> PutMoves() const override {
-            return { };
+        std::unique_ptr<MoveBox<BaseMove>> PutMoves() const override {
+            auto box = std::make_unique<MoveBox<BaseMove>>();
+            return box;
         }
     };
 
@@ -114,9 +131,8 @@ namespace game
     private:
         int m_id;
         std::unique_ptr<BaseSpecie> m_specie;
-        int m_lvl;
-        int m_exp;
-        std::vector<std::shared_ptr<BaseMove>> m_knownMoves;
+        std::unique_ptr<Level> m_level;
+        std::unique_ptr<MoveBox<BaseMove>> m_movebox;
         int m_maxhp;
         int m_lefthp;
 
@@ -135,6 +151,7 @@ namespace game
 
         void Struggle(std::shared_ptr<Monster> target, bool safe_mode);
 
+
         // Unique ID
         [[nodiscard]] auto GetId() const
         {
@@ -148,21 +165,14 @@ namespace game
         }
 
         // Monster lvl
-        [[nodiscard]] auto GetLvl() const
+        [[nodiscard]] Level& GetLevel() const
         {
-            return m_lvl;
+            return *m_level;
         }
 
-        // Monster exp
-        [[nodiscard]] auto GetExp() const
+        [[nodiscard]] MoveBox<BaseMove>& GetMoveBox() const
         {
-            return m_exp;
-        }
-
-        // Known moves
-        [[nodiscard]] auto GetMoves() const
-        {
-            return m_knownMoves;
+            return *m_movebox;
         }
 
         [[nodiscard]] auto GetMaxHp() const
@@ -185,14 +195,9 @@ namespace game
             m_specie = std::move(specie);
         }
 
-        void SetLvl(int lvl)
+        void SetLevel(std::unique_ptr<Level> level)
         {
-            m_lvl = lvl;
-        }
-
-        void SetExp(int exp)
-        {
-            m_exp = exp;
+            m_level = std::move(level);
         }
 
         void SetMaxHp(int maxhp)
@@ -205,15 +210,73 @@ namespace game
             m_lefthp = lefthp;
         }
 
-        void SetMoves(std::vector<std::shared_ptr<BaseMove>> moves) {
-            m_knownMoves = moves;
+        void SetMoveBox(std::unique_ptr<MoveBox<BaseMove>> movebox) {
+            m_movebox = std::move(movebox);
         }
 
         void UpdateExp( std::shared_ptr<Monster> enemy);
+        void UpdateExp(int value);
 
-        void UpdateLvl();
+        friend std::ostream& operator<<(std::ostream&out, const Monster& mon) {
+            return out << mon.m_specie->GetName();
+        }
 
     };
+
+    class Level {
+    private:
+        int m_exp{ 1 };
+        int m_lvl{ 1 };
+    public:
+        Level() = default;
+        explicit Level(int lvl, int exp = 0) {
+            m_exp = int(std::pow(lvl, 3)) + exp;
+            m_lvl = int(std::cbrt(m_exp));
+        }
+
+        bool UpdateLvl(int value);
+
+        Level& operator+=(Level other)
+        {
+            m_lvl += other.m_lvl;
+            m_exp = int(std::pow(m_lvl, 3));
+            return *this;
+        }
+
+        friend Level operator+(Level left, Level right)
+        {
+            left += right;
+            return left;
+        }
+
+        friend Level operator*(Level level, int count)
+        {
+            level.m_lvl *= count;
+            level.m_exp = int(std::pow(level.m_lvl, 3));
+            return level;
+        }
+
+        friend Level operator*(int count, Level level)
+        {
+            return level * count;
+        }
+
+        auto operator<=>(const Level&) const = default;
+
+        int GetLvl() {
+            return m_lvl;
+        }
+
+        int GetExp() {
+            return m_exp - int(std::pow(m_lvl,3));
+        }
+
+        friend std::ostream& operator<<(std::ostream& out, const Level& level) {
+            return out << "(lvl " << level.m_lvl << ")";
+        }
+    };
+
+
 
     class LevelCapReached : public std::runtime_error {
     public:
@@ -226,3 +289,12 @@ namespace game
     };
 
 } // namespace game
+
+template <typename T> concept Summable = requires(T a, T b) {
+    { a + b } -> std::same_as<T>;
+};
+template <Summable T>
+T Sum(T a, T b)
+{
+    return a + b;
+}

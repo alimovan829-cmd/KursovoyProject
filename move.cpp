@@ -61,8 +61,8 @@ namespace game
         }
     }
 
-    void BaseMove::Describe() const {
-        std::cout << "Объект BaseMove" << std::endl;
+    std::string BaseMove::Describe() const {
+        return "Объект BaseMove";
     }
 
 
@@ -87,8 +87,8 @@ namespace game
         enemy->SetLeftHp(a>0?a:0);
     }
 
-    void Attack::Describe() const {
-        std::cout << "Объект Attack" << std::endl;
+    std::string Attack::Describe() const {
+        return  "Объект Attack";
     }
     void Attack::Check() const {
         std::cout << std::format("Урон = {}", m_damage) << std::endl;
@@ -117,11 +117,15 @@ namespace game
         mon->SetLeftHp(a<b?a:b);
     }
 
-    void Heal::Describe() const {
-        std::cout << "Объект Heal" << std::endl;
+    std::string Heal::Describe() const {
+        return "Объект Heal" ;
     }
     void Heal::Check() const {
         std::cout << std::format("Исцеление = {}", m_heal) << std::endl;
+    }
+
+    std::ostream& operator<<(std::ostream& out, const BaseMove& move) {
+        return out << move.Describe();
     }
 
 } // namespace game

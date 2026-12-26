@@ -10,22 +10,20 @@ namespace game
 
     Monster::Monster()
         : m_id{ ++m_nextID }
-        , m_lvl{ 1 }
-        , m_exp{ 1 }
+        , m_level{ std::make_unique<Level>()}
         , m_specie{ std::make_unique<Dummy>() }
+        , m_movebox{ m_specie->PutMoves() }
+        , m_maxhp{ m_specie->PutHp(1) }
+        , m_lefthp{ m_maxhp }
     {
-        m_knownMoves = m_specie->PutMoves();
-        m_maxhp = m_specie->PutHp(1);
-        m_lefthp = m_maxhp;
         std::cout << "¬ызов коструктора по умолчанию класса Monster" << std::endl;
     }
 
     Monster::Monster(std::unique_ptr<BaseSpecie> specie, int lvl)
         : m_id{ m_nextID++ }
         , m_specie{ std::move(specie) }
-        , m_lvl{ lvl }
-        , m_exp{ int(std::pow(lvl, 3)) }
-        , m_knownMoves { m_specie->PutMoves() }
+        , m_level{ std::make_unique<Level>(lvl) }
+        , m_movebox{ m_specie->PutMoves() }
         , m_maxhp{ m_specie->PutHp(lvl) }
         , m_lefthp{ m_maxhp }
 
@@ -36,9 +34,8 @@ namespace game
     Monster::Monster(const Monster& other)
         : m_id{ m_nextID++ }
         , m_specie{ other.m_specie->Clone() }
-        , m_lvl{ other.m_lvl }
-        , m_exp{ 0 }
-        , m_knownMoves {m_specie->PutMoves()}
+        , m_level{ std::make_unique<Level>(other.m_level->GetLvl(), other.m_level->GetExp()) }
+        , m_movebox {m_specie->PutMoves()}
         , m_maxhp{other.GetMaxHp()}
         , m_lefthp{ m_maxhp }
 
@@ -51,7 +48,7 @@ namespace game
     }
 
 
-    void Monster::Struggle(std::shared_ptr<Monster> target, bool safe_mode) {
+    void Monster::Struggle(std::shared_ptr<Monster> target, bool safe_mode = false) {
         std::cout << std::format("{} боретс€ как может! Ќанесено {} урона!", m_specie->GetName(), 10) << std::endl;
         int a = target->GetLeftHp() - 10;
         target->SetLeftHp(a > 0 ? a : 0);
@@ -71,24 +68,45 @@ namespace game
         if (const auto* isdummy = dynamic_cast<const Dummy*>(&this->GetSpecie()) ) {
             throw SpecieCantLevelUp();
         }
-        if (this->GetLvl() >= 100) {
+        if (this->GetLevel().GetLvl() >= 100) {
             throw LevelCapReached();
         }
-        this->SetExp(this->GetExp() + enemy->GetMaxHp() * enemy->GetLvl());
-        this->UpdateLvl();
-    }
-
-    void Monster::UpdateLvl()
-    {
-        if (std::pow(this->GetLvl()+1, 3) <= this->GetExp()) {
-            this->SetLvl(std::cbrt(this->GetExp()));
-            std::cout << std::format("{} подн€лс€ до {} уровн€!", m_specie->GetName(), this->GetLvl()) << std::endl;
-            int a = this->GetSpecie().PutHp(this->GetLvl());
-            if (this->GetLeftHp()>= this->GetMaxHp()) {
+        int value = enemy->GetMaxHp() * enemy->GetLevel().GetLvl();
+        if (this->GetLevel().UpdateLvl(value)) {
+            std::cout << std::format("{} подн€лс€ до {} уровн€!", m_specie->GetName(), this->GetLevel().GetLvl()) << std::endl;
+            int a = this->GetSpecie().PutHp(this->GetLevel().GetLvl());
+            if (this->GetLeftHp() >= this->GetMaxHp()) {
                 this->SetLeftHp(a);
             }
             this->SetMaxHp(a);
         }
+    }
+
+    void Monster::UpdateExp(int value) {
+        if (const auto* isdummy = dynamic_cast<const Dummy*>(&this->GetSpecie())) {
+            throw SpecieCantLevelUp();
+        }
+        if (this->GetLevel().GetLvl() >= 100) {
+            throw LevelCapReached();
+        }
+        if (this->GetLevel().UpdateLvl(value)) {
+            std::cout << std::format("{} подн€лс€ до {} уровн€!", m_specie->GetName(), this->GetLevel().GetLvl()) << std::endl;
+            int a = this->GetSpecie().PutHp(this->GetLevel().GetLvl());
+            if (this->GetLeftHp() >= this->GetMaxHp()) {
+                this->SetLeftHp(a);
+            }
+            this->SetMaxHp(a);
+        }
+    }
+
+    bool Level::UpdateLvl(int value)
+    {
+        m_exp += value;
+        if (std::pow(m_lvl + 1, 3) <= m_exp) {
+            m_lvl = int(std::cbrt(m_exp));
+            return true;
+        }
+        else return false;
     }
     
 } // namespace game

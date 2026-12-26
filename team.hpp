@@ -31,7 +31,6 @@ namespace game
         }
 
 
-        void UpdateExp(int exp);
         void AddMonster(std::shared_ptr<Monster>& monster);
         void RemoveMonster(int index);
     };

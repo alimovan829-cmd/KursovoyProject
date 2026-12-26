@@ -54,9 +54,10 @@ int main() {
 				{
 					int n = 0;
 					for (const auto& mon : current_team.GetList()) {
-						std::cout << ++n << ". " << mon->GetSpecie().GetName() << ", lvl " << mon->GetLvl() << " { ";
+						//std::cout << ++n << ". " << mon->GetSpecie().GetName() << ", lvl " << mon->GetLvl() << " { ";
+						std::cout << ++n << ". " << *mon << " { ";
 
-						const auto& moves = mon->GetMoves();
+						const auto& moves = mon->GetMoveBox().GetMoves();
 
 						for (size_t i = 0; i < moves.size(); ++i) {
 							std::cout << std::format("{} ({}/{})", game::BaseMove::MovesToString(moves[i]->GetType()), moves[i]->GetLeftUse(), moves[i]->GetMaxUse());
@@ -125,9 +126,10 @@ int main() {
 						if (mon) {
 
 							std::cout << "Битва:" << std::endl;
-							std::cout << std::format("{} (lvl {}) {}/{} HP \t\tvs\t\t {}/{} HP {} (lvl {})", mon->GetSpecie().GetName(), mon->GetLvl(), mon->GetLeftHp(), mon->GetMaxHp(), enemy->GetLeftHp(), enemy->GetMaxHp(), enemy->GetSpecie().GetName(), enemy->GetLvl()) << std::endl << std::endl;
+							//std::cout << std::format("{} (lvl {}) {}/{} HP \t\tvs\t\t {}/{} HP {} (lvl {})", mon->GetSpecie().GetName(), mon->GetLvl(), mon->GetLeftHp(), mon->GetMaxHp(), enemy->GetLeftHp(), enemy->GetMaxHp(), enemy->GetSpecie().GetName(), enemy->GetLvl()) << std::endl << std::endl;
+							std::cout << *mon << mon->GetLevel() << std::format(" {}/{} HP \t\tvs\t\t {}/{} HP ", mon->GetLeftHp(), mon->GetMaxHp(), enemy->GetLeftHp(), enemy->GetMaxHp()) << *enemy << enemy->GetLevel() << std::endl << std::endl;
 
-							const auto& moves = mon->GetMoves();
+							const auto& moves = mon->GetMoveBox().GetMoves();
 
 							bool can_act = false;
 							for (size_t i = 0; i < moves.size(); i++) {
@@ -168,7 +170,7 @@ int main() {
 							}
 
 							if (enemy->GetLeftHp() > 0 && !safe_mode) {
-								if (auto* usable = dynamic_cast<game::IUsable*>(enemy->GetMoves()[0].get())) {
+								if (auto* usable = dynamic_cast<game::IUsable*>(enemy->GetMoveBox().GetMoves()[0].get())) {
 									usable->Use(enemy, mon);
 								}
 								if (mon->GetLeftHp() <= 0) {
@@ -209,6 +211,7 @@ int main() {
 
 				for (std::shared_ptr<game::Monster> mon : current_team.GetList()) {
 					mon->SetLeftHp(mon->GetMaxHp());
+					mon->GetMoveBox().ReplenishUse();
 				}
 
 				currentScreen = Screen::MainMenu;
@@ -221,9 +224,9 @@ int main() {
 
 				int n = 0;
 				for (std::shared_ptr<game::Monster> mon : collection) {
-					std::cout << ++n << ". " << mon->GetSpecie().GetName() << ", lvl " << mon->GetLvl() << " { ";
+					std::cout << ++n << ". " << *mon << " { ";
 
-					const auto& moves = mon->GetMoves();
+					const auto& moves = mon->GetMoveBox().GetMoves();
 
 					for (size_t i = 0; i < moves.size(); ++i) {
 						std::cout << std::format("{} ({}/{})", game::BaseMove::MovesToString(moves[i]->GetType()), moves[i]->GetLeftUse(), moves[i]->GetMaxUse());
@@ -265,13 +268,23 @@ int main() {
 				break;
 				}
 			case Screen::Demonstration:
-				std::cout << "\nДемонстрация работы раннего и позднего связывания." << std::endl;
-				std::cout << "Создаётся объект класса Heal с указателем на абстрактный класс BaseMove:" << std::endl;
-				std::unique_ptr<game::BaseMove> a = std::make_unique<game::Heal>(game::MoveTypes::Dance, 10, 35);
-				std::cout << "\nДемонстрация раннего связывания. Указатель на BaseMove - вызывается метод BaseMove::Describe() :" << std::endl;
-				a->Describe();
-				std::cout << "\nДемонстрация позднего связывания. Настоящий тип объекта - Heal, вызывается метод Heal::Check() :" << std::endl;
-				a->Check();
+
+				int a = Sum(4, 8);
+				double b = Sum(1.6, 4.5);
+				game::Level l = Sum(game::Level{ 2, 800 }, game::Level{5});
+				//std::string s = Sum("dfg", "t"); 
+				std::cout << a << std::endl << b << std::endl << l << std::endl;
+
+				game::Level l1 = game::Level{ 5 };
+				game::Level l2 = game::Level{ 9 };
+				game::Level l3 = game::Level{ 2, 9000 }; //Уровень 2 становится уровнем 20 из-за добавленмя 9000 очков опыта
+				std::cout << l1 << " + " << l2 << " = " << (l1 + l2) << std::endl;
+				std::cout << l1 << " + " << l3 << " = " << (l1 + l3) << std::endl;
+				std::cout << l1 << " * " << 6 << " = " << (l1 * 6) << std::endl;
+				std::cout << 2 << " * " << l1 << " = " << (2 * l1) << std::endl;
+				std::cout << l2 << " > " << l1 << " - " << (l2 > l1) << std::endl;
+				std::cout << l3 << " <= " << l2 << " - " << (l3 <= l2) << std::endl;
+
 				_getch();
 				currentScreen = Screen::MainMenu;
 				break;

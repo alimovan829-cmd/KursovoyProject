@@ -52,11 +52,5 @@ namespace game
 
     }
 
-    void Team::UpdateExp(int exp)
-    {
-        for (auto& monster : m_list) {
-            
-        }
-    }
 
 } // namespace game

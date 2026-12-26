@@ -31,7 +31,7 @@ namespace game
         static std::string MovesToString(MoveTypes move);
         static std::shared_ptr<BaseMove> MakeMove(MoveTypes move);
 
-        void Describe() const;
+        virtual std::string Describe() const = 0;
         virtual void Check() const = 0;
 
         [[nodiscard]] auto GetType() const
@@ -90,7 +90,7 @@ namespace game
             return m_damage;
         }
 
-        void Describe() const;
+        std::string Describe() const override;
         void Check() const override;
 
     };
@@ -112,11 +112,52 @@ namespace game
             return m_heal;
         }
 
-        void Describe() const;
+        std::string Describe() const override;
         void Check() const override;
 
     };
 
-    
+    std::ostream& operator<<(std::ostream& out, const BaseMove& move);
+
+    template <typename T>
+    requires std::derived_from<T, BaseMove>
+    class MoveBox {
+    private:
+        std::vector<std::shared_ptr<T>> m_knownMoves;
+    public:
+        explicit MoveBox()
+        {}
+
+        void Add(std::shared_ptr<T> move) {
+            m_knownMoves.push_back(std::move(move));
+        }
+
+        void ReplenishUse()
+        {
+            for (const auto& move : m_knownMoves)
+            {
+                move->SetLeftUse(move->GetMaxUse());
+            }
+        }
+
+        std::vector<std::shared_ptr<T>> ReleaseAll()
+        {
+            return std::exchange(m_knownMoves, {});
+        }
+
+        template <typename U>
+        requires std::derived_from<U,T>
+        void TakeAll(MoveBox<U>& other) {
+            for (auto& move : other.ReleaseAll()) {
+                m_knownMoves.push_back(std::move(move));
+            }
+        }
+
+        [[nodiscard]] auto GetMoves() const
+        {
+            return m_knownMoves;
+        }
+        
+    };
 
 } // namespace game
